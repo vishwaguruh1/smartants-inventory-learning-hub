@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMARTANTS Stock Inventory & Admin Learning Hub</title>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for clean tables */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">SMARTANTS Stock Inventory & Admin Learning Hub</h1>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Junior Staff Sandbox
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Digital Printing, Signage, Acrylic, Vinyl & Flex Operations
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 self-start md:self-auto">
+        <button
+          id="reset-demo-btn"
+          type="button"
+          onclick="resetDemoData()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 active:scale-[0.99] transition cursor-pointer"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Workspace View Switcher Tabs -->
+    <nav aria-label="Learning Workspace Views" class="bg-white rounded-xl border border-slate-200 p-1.5 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          id="tab-btn-operations"
+          type="button"
+          onclick="switchWorkspaceView('operations')"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-2xs"
+        >
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Stock Explorer &amp; Simulator</span>
+        </button>
+        <button
+          id="tab-btn-library"
+          type="button"
+          onclick="switchWorkspaceView('library')"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100"
+        >
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Material Visual Library</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+            8 Guides
+          </span>
+        </button>
+        <button
+          id="tab-btn-quiz"
+          type="button"
+          onclick="switchWorkspaceView('quiz')"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100"
+        >
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>Admin &amp; Quiz Practice</span>
+          <span id="tab-quiz-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+            0/4
+          </span>
+        </button>
+      </div>
+      <div class="hidden md:flex items-center gap-2 px-3 text-xs text-slate-500">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500"></i>
+        <span>Learn specs, real signage uses &amp; wastage prevention with visual cards</span>
+      </div>
+    </nav>
+
+    <!-- VIEW 1: STOCK EXPLORER & SIMULATOR -->
+    <div id="view-operations" class="space-y-6">
+
+    <!-- KPI Summary Cards -->
+    <section aria-label="Inventory Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Total SKUs Tracked</span>
+          <i data-lucide="package" class="w-4 h-4 text-indigo-600"></i>
+        </div>
+        <div id="kpi-total-skus" class="text-2xl font-bold text-slate-900 mt-1.5">0</div>
+        <div class="text-xs text-slate-400 mt-1">Across all print &amp; signage lines</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Total Stock Value</span>
+          <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+        <div id="kpi-total-value" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</div>
+        <div class="text-xs text-slate-400 mt-1">Live usable inventory value</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>In Stock Items</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+        <div id="kpi-in-stock" class="text-2xl font-bold text-emerald-600 mt-1.5">0</div>
+        <div class="text-xs text-slate-500 mt-1">Above minimum reserve</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Low / Out of Stock</span>
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+        </div>
+        <div id="kpi-alerts" class="text-2xl font-bold text-amber-600 mt-1.5">0</div>
+        <div id="kpi-alerts-sub" class="text-xs text-slate-500 mt-1">0 Low &bull; 0 Out of Stock</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs col-span-2 sm:col-span-1">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Junior Quiz Progress</span>
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-600"></i>
+        </div>
+        <div id="kpi-quiz-score" class="text-2xl font-bold text-blue-600 mt-1.5">0 / 4</div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+          <div id="quiz-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Grid: Left = Stock Explorer & Simulator | Right = Transaction Form & Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column (7 cols): Interactive Stock Explorer -->
+      <section class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="search" class="w-4 h-4 text-indigo-600"></i>
+                Interactive Stock Explorer
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Click any item to load it into the simulator. Status & reorder qty update live.
+              </p>
+            </div>
+            <span id="filtered-count-badge" class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md self-start sm:self-auto">
+              Showing 0 items
+            </span>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-1 relative">
+              <input
+                id="search-input"
+                type="text"
+                oninput="renderStockTable()"
+                placeholder="Search item or ID..."
+                class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+            </div>
+
+            <div>
+              <select
+                id="category-filter"
+                onchange="renderStockTable()"
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              >
+                <option value="ALL">All Categories</option>
+                <option value="Vinyl & Lamination">Vinyl & Lamination</option>
+                <option value="Flex & Banner Media">Flex & Banner Media</option>
+                <option value="Printing Inks">Printing Inks</option>
+                <option value="Acrylic & Sunboard">Acrylic & Sunboard</option>
+                <option value="Signage Hardware & Displays">Signage Hardware & Displays</option>
+                <option value="Commercial Paper">Commercial Paper</option>
+              </select>
+            </div>
+
+            <div>
+              <select
+                id="status-filter"
+                onchange="renderStockTable()"
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              >
+                <option value="ALL">All Stock Statuses</option>
+                <option value="IN STOCK">In Stock</option>
+                <option value="LOW STOCK">Low Stock</option>
+                <option value="OUT OF STOCK">Out of Stock</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock Table -->
+        <div class="overflow-x-auto max-h-[460px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 text-slate-600 uppercase text-[11px] tracking-wider">
+              <tr>
+                <th class="py-3 px-3.5 font-semibold">Material</th>
+                <th class="py-3 px-3 font-semibold text-right">Current / Min</th>
+                <th class="py-3 px-3 font-semibold">Status</th>
+                <th class="py-3 px-3 font-semibold text-right">Reorder Qty</th>
+                <th class="py-3 px-3.5 font-semibold text-right">Value (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="stock-table-body" class="divide-y divide-slate-100">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Formula Hint Footer -->
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Rule:</strong> Current Qty = 0 &rarr; Out of Stock | Current Qty &le; Min Reserve &rarr; Low Stock</span>
+          <span>Suggested Reorder = Max(0, Target Stock &minus; Current Qty)</span>
+        </div>
+      </section>
+
+      <!-- Right Column (5 cols): Live Transaction Simulator + Visual Chart -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Live Inward / Outward & Wastage Simulator -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-2xs p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-600"></i>
+                Inward / Outward Simulator
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Practice recording supplier receipts, job issues & cutting wastage.
+              </p>
+            </div>
+          </div>
+
+          <!-- Feedback Alert Box (No browser alert) -->
+          <div id="sim-feedback" class="hidden mb-3.5 p-3 rounded-lg text-xs font-medium border"></div>
+
+          <form id="transaction-form" onsubmit="handleTransactionSubmit(event)" class="space-y-3.5 text-xs">
+            <!-- Material Select -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="sim-item-select" class="block font-semibold text-slate-700">
+                  1. Select Material
+                </label>
+                <button
+                  type="button"
+                  onclick="openMaterialGuideForSelected()"
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                >
+                  <i data-lucide="eye" class="w-3 h-3"></i>
+                  <span>Learn Material</span>
+                </button>
+              </div>
+              <select
+                id="sim-item-select"
+                onchange="syncSelectedItemPreview()"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              ></select>
+              <p id="sim-item-meta" class="text-[11px] text-slate-500 mt-1"></p>
+            </div>
+
+            <!-- Transaction Type Toggle -->
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">
+                2. Movement Type
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  id="btn-type-inward"
+                  onclick="setMovementType('INWARD')"
+                  class="py-2 px-3 rounded-lg border font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-emerald-50 border-emerald-500 text-emerald-800"
+                >
+                  <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+                  <span>INWARD (Purchase)</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-type-outward"
+                  onclick="setMovementType('OUTWARD')"
+                  class="py-2 px-3 rounded-lg border font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-slate-300 text-slate-600 hover:bg-slate-50"
+                >
+                  <i data-lucide="package-minus" class="w-3.5 h-3.5"></i>
+                  <span>OUTWARD (Job Issue)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Usable Qty & Wastage Qty -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="sim-usable-qty" class="block font-semibold text-slate-700 mb-1">
+                  3. Usable Qty
+                </label>
+                <input
+                  id="sim-usable-qty"
+                  type="number"
+                  step="any"
+                  min="0"
+                  placeholder="e.g. 5"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="sim-waste-qty" class="block font-semibold text-slate-700 mb-1">
+                  4. Wastage / Off-Cut
+                </label>
+                <input
+                  id="sim-waste-qty"
+                  type="number"
+                  step="any"
+                  min="0"
+                  value="0"
+                  placeholder="0"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <!-- Reference Bill / Job Card -->
+            <div>
+              <label for="sim-ref-code" class="block font-semibold text-slate-700 mb-1">
+                5. Bill No. or Job Card Reference
+              </label>
+              <input
+                id="sim-ref-code"
+                type="text"
+                placeholder="e.g. BILL-1042 or JOB-208"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>Record Transaction</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Live Stock Value Chart -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-2xs p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
+              Stock Value by Category (₹)
+            </h2>
+            <span class="text-[11px] text-slate-400">Live updates</span>
+          </div>
+          <div class="h-52 w-full">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Recent Activity Log -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-2xs p-5">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-slate-600"></i>
+            Recent Activity Log
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Tracks inward receipts, outward job issues &amp; wastage entries.
+          </p>
+        </div>
+        <span id="log-count-badge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
+          0 entries
+        </span>
+      </div>
+
+      <div id="activity-log-list" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[360px] overflow-y-auto pr-1">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    </div>
+    <!-- END VIEW 1: STOCK EXPLORER & SIMULATOR -->
+
+    <!-- VIEW 2: DEDICATED MATERIAL VISUAL LIBRARY -->
+    <section id="view-library" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md mb-2">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
+              <span>Visual Material &amp; Usage Guide</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+              Material Visual Library — Specs, Signage Usage &amp; Wastage Control
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Select a separate material learning option below to inspect its illustration, technical specs, real-world usage, and floor handling tips.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 self-start lg:self-auto">
+            <button
+              type="button"
+              onclick="switchWorkspaceView('operations')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+            >
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Back to Stock &amp; Simulator</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Separate Learning Option Selector Pills -->
+        <div class="mt-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+            Choose a Material Learning Option:
+          </div>
+          <div id="material-option-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Detailed Material Learning Spotlight Card -->
+        <div id="material-spotlight-card" class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-slate-50/80 border border-slate-200 rounded-2xl p-5 sm:p-6">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Quick Reference Grid of All 8 Material Options -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">All 8 Material Learning Options at a Glance</h3>
+            <p class="text-xs text-slate-500">Click any card to open its full usage &amp; handling guide above.</p>
+          </div>
+        </div>
+        <div id="material-all-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DEDICATED ADMIN & QUIZ PRACTICE -->
+    <section id="view-quiz" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md mb-2">
+              <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+              <span>Step-by-Step Admin &amp; Inventory Practice</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+              Junior Admin &amp; Stock Control Quiz
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Practice digital bill naming, cutting wastage logging, stock status rules, and delivery shortages with instant feedback.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 self-start sm:self-auto">
+            <span id="quiz-status-pill" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+              0 of 4 Solved
+            </span>
+            <button
+              type="button"
+              onclick="switchWorkspaceView('operations')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+            >
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Back to Explorer</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-cards-container" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+    Print & Signage Operations Training Dashboard &bull; Interactive Stock & Admin Practice
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. REALISTIC DIGITAL PRINTING, SIGNAGE, ACRYLIC & VINYL DATASET
+    // =========================================================================
+    const INITIAL_ITEMS = [
+      {
+        id: 'MAT-001',
+        name: 'Glossy Vinyl Sticker Paper (4ft)',
+        category: 'Vinyl & Lamination',
+        unit: 'Rolls',
+        currentQty: 14,
+        minReserve: 8,
+        targetStock: 20,
+        unitCost: 1450,
+        rack: 'Rack A-1'
+      },
+      {
+        id: 'MAT-002',
+        name: 'Cold Lamination Film Matte (4ft)',
+        category: 'Vinyl & Lamination',
+        unit: 'Rolls',
+        currentQty: 5,
+        minReserve: 6,
+        targetStock: 15,
+        unitCost: 1320,
+        rack: 'Rack A-2'
+      },
+      {
+        id: 'MAT-003',
+        name: 'Frontlit Flex Banner 340 GSM (10ft)',
+        category: 'Flex & Banner Media',
+        unit: 'Rolls',
+        currentQty: 16,
+        minReserve: 10,
+        targetStock: 25,
+        unitCost: 2350,
+        rack: 'Rack B-1'
+      },
+      {
+        id: 'MAT-004',
+        name: 'Eco-Solvent Ink Cyan 1L',
+        category: 'Printing Inks',
+        unit: 'Litres',
+        currentQty: 12,
+        minReserve: 8,
+        targetStock: 20,
+        unitCost: 1850,
+        rack: 'Ink Cabinet D-1'
+      },
+      {
+        id: 'MAT-005',
+        name: 'UV Ink White 1L',
+        category: 'Printing Inks',
+        unit: 'Litres',
+        currentQty: 0,
+        minReserve: 3,
+        targetStock: 8,
+        unitCost: 2900,
+        rack: 'Ink Cabinet D-2'
+      },
+      {
+        id: 'MAT-006',
+        name: 'Cast Acrylic Sheet 3mm Clear',
+        category: 'Acrylic & Sunboard',
+        unit: 'Sheets',
+        currentQty: 6,
+        minReserve: 8,
+        targetStock: 18,
+        unitCost: 2650,
+        rack: 'Sheet Rack C-1'
+      },
+      {
+        id: 'MAT-007',
+        name: 'PVC Foam / Sunboard 5mm White',
+        category: 'Acrylic & Sunboard',
+        unit: 'Sheets',
+        currentQty: 22,
+        minReserve: 10,
+        targetStock: 30,
+        unitCost: 780,
+        rack: 'Sheet Rack C-2'
+      },
+      {
+        id: 'MAT-008',
+        name: 'LED Injection Module 1.2W White',
+        category: 'Signage Hardware & Displays',
+        unit: 'Pieces',
+        currentQty: 90,
+        minReserve: 120,
+        targetStock: 300,
+        unitCost: 22,
+        rack: 'Hardware Bin E-1'
+      },
+      {
+        id: 'MAT-009',
+        name: 'Double Sided Tape',
+        category: 'Signage Hardware & Displays',
+        unit: 'Rolls',
+        currentQty: 28,
+        minReserve: 12,
+        targetStock: 36,
+        unitCost: 85,
+        rack: 'Hardware Bin E-2'
+      },
+      {
+        id: 'MAT-010',
+        name: 'Roll-Up Standee 6x3 ft',
+        category: 'Signage Hardware & Displays',
+        unit: 'Units',
+        currentQty: 4,
+        minReserve: 5,
+        targetStock: 12,
+        unitCost: 1150,
+        rack: 'Display Bay F-1'
+      },
+      {
+        id: 'MAT-011',
+        name: 'Art Card 300 GSM SRA3',
+        category: 'Commercial Paper',
+        unit: 'Packs (250s)',
+        currentQty: 15,
+        minReserve: 6,
+        targetStock: 20,
+        unitCost: 920,
+        rack: 'Paper Shelf G-1'
+      }
+    ];
+
+    const INITIAL_LOGS = [
+      {
+        time: '09:15 AM',
+        type: 'INWARD',
+        itemName: 'Frontlit Flex Banner 340 GSM (10ft)',
+        usable: 6,
+        waste: 0,
+        unit: 'Rolls',
+        ref: 'BILL-2026-1201',
+        note: 'Received in good condition from StarFlex India'
+      },
+      {
+        time: '11:30 AM',
+        type: 'OUTWARD',
+        itemName: 'Cast Acrylic 3mm Clear (8x4ft)',
+        usable: 2,
+        waste: 0.5,
+        unit: 'Sheets',
+        ref: 'JOB-412',
+        note: '3D signage letters; 0.5 sheet cracked during routing'
+      }
+    ];
+
+    const ADMIN_QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        step: 'Step 1 • Digital Bill Filing',
+        question: 'You receive a vendor invoice from "Avery Print" dated 11 Dec 2026 with Bill No. INV-774. Which file name is best for quick admin search?',
+        options: [
+          'scan_new_bill_avery.pdf',
+          '2026-12-11_AveryPrint_INV-774.pdf',
+          'avery_december.pdf'
+        ],
+        correctIndex: 1,
+        explanation: 'Starting with YYYY-MM-DD keeps all bills sorted chronologically in folders, while Vendor and Bill No. make lookups instant.'
+      },
+      {
+        id: 'q2',
+        step: 'Step 2 • Separating Cutting Wastage',
+        question: 'An operator uses 3 sheets of 5mm White Sunboard for a job, and 1 sheet gets ruined due to a wrong cut. How should you log this?',
+        options: [
+          'Log 3 sheets used and ignore the ruined sheet',
+          'Log 4 sheets total outward (3 usable + 1 wastage) and mark the 1 ruined sheet as wastage',
+          'Add 1 extra sheet back to stock so the count looks clean'
+        ],
+        correctIndex: 1,
+        explanation: 'All 4 sheets left physical stock. Recording 3 usable + 1 wastage keeps your physical stock accurate and shows true job wastage.'
+      },
+      {
+        id: 'q3',
+        step: 'Step 3 • Low Stock vs. Out of Stock',
+        question: 'UV Ink White has Current Qty = 0 and Min Reserve = 3. Cold Lamination Matte has Current Qty = 5 and Min Reserve = 6. Which is OUT OF STOCK?',
+        options: [
+          'Both items are Out of Stock',
+          'Cold Lamination Matte (5 vs 6)',
+          'UV Ink White (0 vs 3)'
+        ],
+        correctIndex: 2,
+        explanation: '0 means completely depleted (OUT OF STOCK). A positive number at or below Min Reserve (like 5 ≤ 6) is LOW STOCK.'
+      },
+      {
+        id: 'q4',
+        step: 'Step 4 • Receiving Short Delivery',
+        question: 'A delivery bill lists 10 LED Injection Module boxes, but you count only 8 boxes physically. What should you do first?',
+        options: [
+          'Enter 10 boxes in stock so the invoice matches',
+          'Record only 8 usable boxes received and note the 2-box shortage on the receiving slip/bill before sign-off',
+          'Delete the invoice and wait until next month'
+        ],
+        correctIndex: 1,
+        explanation: 'Never record unreceived goods as available stock. Log actual usable stock (8) and flag the shortage immediately for supplier resolution.'
+      }
+    ];
+
+    // =========================================================================
+    // 1B. DEDICATED MATERIAL VISUAL LIBRARY DATA & SVG ILLUSTRATIONS
+    // =========================================================================
+    const MATERIAL_LIBRARY = [
+      {
+        id: 'guide-vinyl',
+        linkedItemId: 'MAT-001',
+        optionLabel: 'Vinyl & Lamination',
+        title: 'Glossy Vinyl Sticker Paper & Cold Lamination Film',
+        category: 'Vinyl & Lamination',
+        specs: {
+          gsmOrGauge: '80–100 Micron PVC / 70–80 Mic Lamination',
+          rollSize: '4ft (48 in) & 5ft Width × 50m Roll',
+          uom: 'Rolls (or Sq.Ft for job costing)',
+          idealPrinter: 'Eco-Solvent / Solvent / UV Roll Printer'
+        },
+        usageSummary: 'Used for high-resolution indoor/outdoor decals, shop glass branding, vehicle graphics, and sunboard/acrylic mounting. Cold lamination protects printed ink from UV fade, moisture, and scratches.',
+        whereUsed: [
+          'Retail window & glass door branding with decals',
+          'Mounting onto 5mm Sunboard or 3mm Acrylic signboards',
+          'Product labels, safety stickers & promotional standee prints'
+        ],
+        wastageTip: 'Keep rolls horizontally or suspended on rods—never crushed at the bottom of a stack. Allow eco-solvent prints to outgas/dry before cold lamination to prevent silvering or bubbling.',
+        svg: `
+          <svg viewBox="0 0 180 120" class="w-full h-36 mx-auto">
+            <rect x="12" y="12" width="156" height="96" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+            <rect x="34" y="26" width="84" height="66" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/>
+            <path d="M118 58 L118 92 L84 92 Q104 78 118 58 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/>
+            <path d="M84 92 Q92 68 118 58" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+            <line x1="48" y1="38" x2="72" y2="62" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+            <line x1="60" y1="38" x2="78" y2="56" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="46" y="68" width="42" height="14" rx="3" fill="#0369a1"/>
+            <text x="51" y="78" font-size="8" font-weight="700" fill="#ffffff" font-family="Inter, sans-serif">VINYL / LAM</text>
+            <circle cx="138" cy="36" r="11" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+            <path d="M134 36 L137 39 L143 33" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+      },
+      {
+        id: 'guide-flex',
+        linkedItemId: 'MAT-003',
+        optionLabel: 'Flex Banners',
+        title: 'Frontlit / Backlit Flex Banner Media',
+        category: 'Flex & Banner Media',
+        specs: {
+          gsmOrGauge: '340 GSM (Frontlit) / 440–600 GSM (Backlit & Star)',
+          rollSize: '5ft, 8ft, 10ft & 12ft Width × 50m–70m Roll',
+          uom: 'Rolls (billed/issued in Rolls or Sq.Ft)',
+          idealPrinter: 'Solvent / Eco-Solvent Wide Format Printer'
+        },
+        usageSummary: 'Cost-effective large-format outdoor banner fabric for shop fascia boards, event backdrops, construction hoardings, and backlit glow sign boxes.',
+        whereUsed: [
+          'Large outdoor shopfront banners & event stage backdrops',
+          'Backlit flex faces inside illuminated lightboxes',
+          'Promotional hoardings, real estate & campaign signage'
+        ],
+        wastageTip: 'Always verify print head alignment and pinch-roller tension before long runs; a skewed 10ft roll wastes several running feet of expensive media. Log any torn edge or head-strike scraps in Wastage.',
+        svg: `
+          <svg viewBox="0 0 180 120" class="w-full h-36 mx-auto">
+            <rect x="12" y="12" width="156" height="96" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <polygon points="44,30 142,22 150,82 52,90" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+            <line x1="62" y1="42" x2="126" y2="37" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="62" y1="54" x2="110" y2="50" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="44" cy="60" rx="10" ry="30" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+            <ellipse cx="44" cy="60" rx="4" ry="12" fill="#334155"/>
+            <rect x="86" y="66" width="48" height="14" rx="3" fill="#1e293b"/>
+            <text x="92" y="76" font-size="8" font-weight="700" fill="#ffffff" font-family="Inter, sans-serif">340+ GSM</text>
+          </svg>`
+      },
+      {
+        id: 'guide-inks',
+        linkedItemId: 'MAT-004',
+        optionLabel: 'Eco-Solvent & UV Inks',
+        title: 'Eco-Solvent (CMYK) & UV Printing Inks',
+        category: 'Printing Inks',
+        specs: {
+          gsmOrGauge: '1 Litre Bottled / Bulk Ink System',
+          rollSize: 'Cyan, Magenta, Yellow, Black & UV White/Varnish',
+          uom: 'Litres (or Bottles)',
+          idealPrinter: 'Eco-Solvent & Flatbed/Roll UV Printers'
+        },
+        usageSummary: 'Liquid pigments formulated for weather-resistant outdoor prints (Eco-Solvent) or instant UV-cured prints on rigid boards, acrylic, glass, and specialty media (UV Ink).',
+        whereUsed: [
+          'Outdoor signage, vinyl stickers & flex prints (Eco-Solvent)',
+          'Direct-to-board prints on acrylic, sunboard & wood (UV)',
+          'High-opacity white underbase & spot varnish layers'
+        ],
+        wastageTip: 'Store sealed bottles away from direct sunlight and extreme heat. Inspect every incoming bottle for cap leaks or short fill before signing the supplier bill, and never mix ink brands in the same channel.',
+        svg: `
+          <svg viewBox="0 0 180 120" class="w-full h-36 mx-auto">
+            <rect x="12" y="12" width="156" height="96" rx="12" fill="#fdf4ff" stroke="#f0abfc" stroke-width="1.5"/>
+            <rect x="34" y="36" width="22" height="54" rx="4" fill="#00AEEF" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="39" y="27" width="12" height="9" rx="1.5" fill="#334155"/>
+            <text x="41" y="67" font-size="10" font-weight="800" fill="#ffffff">C</text>
+            <rect x="64" y="36" width="22" height="54" rx="4" fill="#EC008C" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="69" y="27" width="12" height="9" rx="1.5" fill="#334155"/>
+            <text x="70" y="67" font-size="10" font-weight="800" fill="#ffffff">M</text>
+            <rect x="94" y="36" width="22" height="54" rx="4" fill="#FACC15" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="99" y="27" width="12" height="9" rx="1.5" fill="#334155"/>
+            <text x="101" y="67" font-size="10" font-weight="800" fill="#0f172a">Y</text>
+            <rect x="124" y="36" width="22" height="54" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="129" y="27" width="12" height="9" rx="1.5" fill="#64748b"/>
+            <text x="131" y="67" font-size="10" font-weight="800" fill="#ffffff">K</text>
+          </svg>`
+      },
+      {
+        id: 'guide-acrylic-sunboard',
+        linkedItemId: 'MAT-006',
+        optionLabel: 'Cast Acrylic & Sunboard',
+        title: 'Cast Acrylic Sheets & PVC Sunboard (Foam Board)',
+        category: 'Acrylic & Sunboard',
+        specs: {
+          gsmOrGauge: '2mm–10mm Acrylic | 3mm–8mm Sunboard',
+          rollSize: 'Standard 8ft × 4ft (2440mm × 1220mm) Sheets',
+          uom: 'Sheets',
+          idealPrinter: 'Laser/CNC Router + Vinyl Mount or UV Flatbed'
+        },
+        usageSummary: 'Rigid substrates for premium signage. Cast Acrylic offers glass-like clarity and clean laser/CNC edges for 3D letters; Sunboard is lightweight, rigid, and budget-friendly for indoor/outdoor boards.',
+        whereUsed: [
+          '3D fabricated & backlit LED acrylic nameplates and letters',
+          'Reception wall logos, directional signs & retail displays',
+          'Exhibition panels, menu boards & mounted poster boards'
+        ],
+        wastageTip: 'Keep protective kraft/PE film on both sides until fabrication finishes to prevent scratches. Always log cracked sheets or usable off-cuts during outward job issue so sheet counts stay exact.',
+        svg: `
+          <svg viewBox="0 0 180 120" class="w-full h-36 mx-auto">
+            <rect x="12" y="12" width="156" height="96" rx="12" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.5"/>
+            <polygon points="48,26 132,20 142,76 58,82" fill="#cffafe" fill-opacity="0.8" stroke="#0891b2" stroke-width="2"/>
+            <polygon points="36,38 120,32 130,88 46,94" fill="#ffffff" fill-opacity="0.9" stroke="#0e7490" stroke-width="2"/>
+            <line x1="52" y1="46" x2="74" y2="80" stroke="#67e8f9" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="78" y="68" width="44" height="14" rx="3" fill="#0e7490"/>
+            <text x="83" y="78" font-size="7.5" font-weight="700" fill="#ffffff">ACRYLIC / PVC</text>
+          </svg>`
+      },
+      {
+        id: 'guide-led',
+        linkedItemId: 'MAT-008',
+        optionLabel: 'LED Modules & Power',
+        title: 'LED Injection Modules & 12V SMPS Power Supplies',
+        category: 'Signage Hardware & Displays',
+        specs: {
+          gsmOrGauge: '1.2W–1.5W DC 12V Lens Modules | 60W–300W SMPS',
+          rollSize: 'Strings of 20 Modules / Individual SMPS Units',
+          uom: 'Pieces (or Strings)',
+          idealPrinter: 'Signage Assembly & Electrical Wiring Bench'
+        },
+        usageSummary: 'High-brightness 12V LED modules with wide-angle lenses distribute even light inside 3D channel letters and lightboxes, powered by constant-voltage 12V SMPS drivers.',
+        whereUsed: [
+          'Illuminated 3D acrylic/metal storefront & mall signage',
+          'Backlit menu boards, totem signs & lightboxes',
+          'Accent lighting inside display niches and counters'
+        ],
+        wastageTip: 'Never exceed ~80% of an SMPS watt rating so the power supply does not overheat and fail early. Test LED strings before sealing enclosures and log any dead/damaged pieces in wastage.',
+        svg: `
+          <svg viewBox="0 0 180 120" class="w-full h-36 mx-auto">
+            <rect x="12" y="12" width="156" height="96" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+            <path d="M22 60 Q48 40 70 60 T118 60 L158 60" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+            <path d="M22 66 Q48 46 70 66 T118 66 L158 66" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+            <rect x="34" y="47" width="32" height="28" rx="5" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+            <circle cx="50" cy="61" r="6" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+            <rect x="104" y="47" width="32" height="28" rx="5" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+            <circle cx="120" cy="61" r="6" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+            <text x="64" y="92" font-size="8" font-weight="700" fill="#b45309">12V LED MODULE</text>
+          </svg>`
+      },
+      {
+        id: 'guide-tapes',
+        linkedItemId: 'MAT-009',
+        optionLabel: 'Adhesives & Tapes',
+        title: 'Double-Sided Foam Tape, VHB & Acrylic Bonding',
+        category: 'Signage Hardware & Displays',
+        specs: {
+          gsmOrGauge: '1mm–2mm Foam / High-Bond Acrylic Tape',
+          rollSize: '0.5in, 1in & 2in Width × 10m–33m Rolls',
+          uom: 'Rolls',
+          idealPrinter: 'Signage Mounting, Finishing & Fabrication'
+        },
+        usageSummary: 'Pressure-sensitive mounting tapes and acrylic adhesives bond lightweight sunboard, letters, and trims cleanly without visible screw heads on finished surfaces.',
+        whereUsed: [
+          'Mounting lightweight sunboard signs & indoor posters',
+          'Securing vinyl edges, trim caps & small display parts',
+          'Quick shop-floor assembly where drilling is not ideal'
+        ],
+        wastageTip: 'Wipe bonding surfaces with isopropyl alcohol/clean cloth and remove dust before pressing tape down. Heavy outdoor signage should still use mechanical anchors/studs in addition to tape.',
+        svg: `
+          <svg viewBox="0 0 180 120" class="w-full h-36 mx-auto">
+            <rect x="12" y="12" width="156" height="96" rx="12" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+            <ellipse cx="76" cy="60" rx="34" ry="26" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+            <ellipse cx="76" cy="60" rx="14" ry="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <path d="M108 62 L148 76 L142 88 L102 74 Z" fill="#86efac" stroke="#15803d" stroke-width="1.8"/>
+            <text x="108" y="36" font-size="8" font-weight="700" fill="#166534">MOUNT TAPE</text>
+          </svg>`
+      },
+      {
+        id: 'guide-standees',
+        linkedItemId: 'MAT-010',
+        optionLabel: 'Roll-Up Standees & Displays',
+        title: 'Roll-Up Standees, X-Banners & Display Frames',
+        category: 'Signage Hardware & Displays',
+        specs: {
+          gsmOrGauge: 'Aluminum Retractable Cassette + Pole',
+          rollSize: '6ft × 2.5ft & 6ft × 3ft Portable Units',
+          uom: 'Units',
+          idealPrinter: 'Portable Promotional & Event Display Setup'
+        },
+        usageSummary: 'Reusable aluminum standee frames that house printed flex, star flex, or laminated media in a retractable base for quick setup at showrooms, clinics, and events.',
+        whereUsed: [
+          'Store entrance offers, product launches & trade expos',
+          'Reception promotions, clinics, real estate & banks',
+          'Portable branding that can be packed into a carry bag'
+        ],
+        wastageTip: 'Always hold the graphic leader strip when retracting so it does not snap back and tear. Count complete units (cassette + pole + bag) during stock checks so missing poles are caught early.',
+        svg: `
+          <svg viewBox="0 0 180 120" class="w-full h-36 mx-auto">
+            <rect x="12" y="12" width="156" height="96" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+            <rect x="62" y="24" width="56" height="54" rx="3" fill="#ffffff" stroke="#4338ca" stroke-width="2"/>
+            <line x1="90" y1="24" x2="90" y2="16" stroke="#4338ca" stroke-width="2.5"/>
+            <line x1="90" y1="78" x2="90" y2="85" stroke="#4338ca" stroke-width="2.5"/>
+            <rect x="54" y="84" width="72" height="10" rx="3" fill="#4338ca"/>
+            <text x="68" y="46" font-size="7.5" font-weight="700" fill="#312e81">DISPLAY</text>
+            <text x="68" y="57" font-size="7.5" font-weight="700" fill="#312e81">STANDEE</text>
+          </svg>`
+      },
+      {
+        id: 'guide-paper',
+        linkedItemId: 'MAT-011',
+        optionLabel: 'Commercial SRA3 Print Media',
+        title: 'Art Card 300 GSM, Art Paper & SRA3 Sheets',
+        category: 'Commercial Paper',
+        specs: {
+          gsmOrGauge: '130–170 GSM Art Paper | 250–350 GSM Art Card',
+          rollSize: 'SRA3 (320mm × 450mm) Packs of 250 Sheets',
+          uom: 'Packs (250s) / Sheets',
+          idealPrinter: 'Digital Production Press / Commercial Offset'
+        },
+        usageSummary: 'Coated commercial paper and heavy card stock used for sharp brochures, flyers, visiting cards, menus, and packaging inserts.',
+        whereUsed: [
+          'Visiting cards, tent cards, price lists & restaurant menus',
+          'Brochures, flyers, catalogs & event handouts',
+          'Short-run packaging sleeves and tags'
+        ],
+        wastageTip: 'Keep SRA3 packs wrapped in moisture-proof packaging until loading into the paper tray—damp or curled sheets cause paper jams and misregistration on digital presses.',
+        svg: `
+          <svg viewBox="0 0 180 120" class="w-full h-36 mx-auto">
+            <rect x="12" y="12" width="156" height="96" rx="12" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+            <rect x="56" y="34" width="68" height="52" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="51" y="29" width="68" height="52" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+            <rect x="46" y="24" width="68" height="52" rx="4" fill="#ffffff" stroke="#be123c" stroke-width="2"/>
+            <line x1="56" y1="38" x2="104" y2="38" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="56" y1="48" x2="94" y2="48" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+            <text x="56" y="66" font-size="7.5" font-weight="700" fill="#9f1239">SRA3 300 GSM</text>
+          </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & CHART INSTANCE
+    // =========================================================================
+    let state = {
+      activeView: 'operations',
+      selectedGuideId: MATERIAL_LIBRARY[0].id,
+      items: JSON.parse(JSON.stringify(INITIAL_ITEMS)),
+      logs: JSON.parse(JSON.stringify(INITIAL_LOGS)),
+      movementType: 'INWARD',
+      quizAnswers: {} // { q1: { selected: 1, correct: true } }
+    };
+
+    let categoryChartInstance = null;
+
+    // =========================================================================
+    // 3. CALCULATION HELPERS
+    // =========================================================================
+    function getStockStatus(item) {
+      if (item.currentQty <= 0) return 'OUT OF STOCK';
+      if (item.currentQty <= item.minReserve) return 'LOW STOCK';
+      return 'IN STOCK';
+    }
+
+    function getSuggestedReorder(item) {
+      return Math.max(0, +(item.targetStock - item.currentQty).toFixed(2));
+    }
+
+    function getItemValue(item) {
+      return Math.round(item.currentQty * item.unitCost);
+    }
+
+    function formatINR(amount) {
+      return '₹' + Number(amount || 0).toLocaleString('en-IN');
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      renderWorkspaceView();
+      renderKPIs();
+      renderStockTable();
+      populateSimulatorDropdown();
+      syncSelectedItemPreview();
+      renderActivityLog();
+      renderQuizCards();
+      renderMaterialLibrary();
+      renderCategoryChart();
+      lucide.createIcons();
+    }
+
+    function switchWorkspaceView(viewName) {
+      state.activeView = viewName;
+      renderWorkspaceView();
+      if (viewName === 'operations') {
+        renderCategoryChart();
+      }
+      lucide.createIcons();
+    }
+
+    function renderWorkspaceView() {
+      const opsView = document.getElementById('view-operations');
+      const libView = document.getElementById('view-library');
+      const quizView = document.getElementById('view-quiz');
+      const tabOps = document.getElementById('tab-btn-operations');
+      const tabLib = document.getElementById('tab-btn-library');
+      const tabQuiz = document.getElementById('tab-btn-quiz');
+
+      if (!opsView || !libView || !quizView) return;
+
+      const inactiveTabClass = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+      const activeTabClass = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-2xs';
+
+      opsView.classList.add('hidden');
+      libView.classList.add('hidden');
+      quizView.classList.add('hidden');
+      tabOps.className = inactiveTabClass;
+      tabLib.className = inactiveTabClass;
+      tabQuiz.className = inactiveTabClass;
+
+      if (state.activeView === 'library') {
+        libView.classList.remove('hidden');
+        tabLib.className = activeTabClass;
+      } else if (state.activeView === 'quiz') {
+        quizView.classList.remove('hidden');
+        tabQuiz.className = activeTabClass;
+      } else {
+        opsView.classList.remove('hidden');
+        tabOps.className = activeTabClass;
+      }
+    }
+
+    function selectMaterialGuide(guideId) {
+      state.selectedGuideId = guideId;
+      state.activeView = 'library';
+      renderWorkspaceView();
+      renderMaterialLibrary();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMaterialGuideByItemId(event, itemId) {
+      if (event) event.stopPropagation();
+      const matched = MATERIAL_LIBRARY.find(g => g.linkedItemId === itemId) || MATERIAL_LIBRARY[0];
+      selectMaterialGuide(matched.id);
+    }
+
+    function openMaterialGuideForSelected() {
+      const itemId = document.getElementById('sim-item-select').value;
+      const matched = MATERIAL_LIBRARY.find(g => g.linkedItemId === itemId) || MATERIAL_LIBRARY[0];
+      selectMaterialGuide(matched.id);
+    }
+
+    function renderMaterialLibrary() {
+      const pillsEl = document.getElementById('material-option-pills');
+      const spotlightEl = document.getElementById('material-spotlight-card');
+      const gridEl = document.getElementById('material-all-cards-grid');
+      if (!pillsEl || !spotlightEl || !gridEl) return;
+
+      const activeGuide = MATERIAL_LIBRARY.find(g => g.id === state.selectedGuideId) || MATERIAL_LIBRARY[0];
+      const liveItem = state.items.find(i => i.id === activeGuide.linkedItemId);
+
+      pillsEl.innerHTML = MATERIAL_LIBRARY.map((guide, i) => {
+        const isSelected = guide.id === activeGuide.id;
+        return `
+          <button
+            type="button"
+            onclick="selectMaterialGuide('${guide.id}')"
+            class="px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition cursor-pointer flex items-center justify-between gap-2 ${
+              isSelected
+                ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40'
+            }"
+          >
+            <span class="truncate"><span class="opacity-75 font-mono mr-1">0${i + 1}.</span>${guide.optionLabel}</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-indigo-200' : 'text-slate-400'}"></i>
+          </button>
+        `;
+      }).join('');
+
+      spotlightEl.innerHTML = `
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                ${activeGuide.category}
+              </span>
+              ${liveItem ? `<span class="text-[11px] font-semibold text-slate-500">Stock: <strong class="text-slate-800">${liveItem.currentQty} ${liveItem.unit}</strong></span>` : ''}
+            </div>
+            ${activeGuide.svg}
+            <h3 class="text-base font-bold text-slate-900 mt-3">${activeGuide.title}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${activeGuide.usageSummary}</p>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="useMaterialInSimulator('${activeGuide.linkedItemId}')"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
+            >
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+              <span>Practice in Simulator</span>
+            </button>
+            <span class="text-[11px] font-medium text-slate-400">Linked SKU: ${activeGuide.linkedItemId}</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Technical Specifications Box -->
+          <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+              <i data-lucide="sliders" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Technical Specifications &amp; Standard Units</span>
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="text-[11px] text-slate-500">Thickness / GSM / Spec</div>
+                <div class="font-semibold text-slate-900 mt-0.5">${activeGuide.specs.gsmOrGauge}</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="text-[11px] text-slate-500">Standard Roll / Sheet Size</div>
+                <div class="font-semibold text-slate-900 mt-0.5">${activeGuide.specs.rollSize}</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="text-[11px] text-slate-500">Inventory Unit (UOM)</div>
+                <div class="font-semibold text-slate-900 mt-0.5">${activeGuide.specs.uom}</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="text-[11px] text-slate-500">Machine / Process Fit</div>
+                <div class="font-semibold text-slate-900 mt-0.5">${activeGuide.specs.idealPrinter}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-World Usage Applications -->
+          <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Where We Use This in Printing &amp; Signage</span>
+            </h4>
+            <ul class="space-y-1.5 text-xs text-slate-700">
+              ${activeGuide.whereUsed.map(use => `
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                  <span>${use}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <!-- Wastage & Handling Tip -->
+          <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-4 text-xs text-amber-950">
+            <div class="font-bold flex items-center gap-1.5 mb-1 text-amber-900">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+              <span>Junior Handling &amp; Wastage Prevention Tip</span>
+            </div>
+            <p class="leading-relaxed">${activeGuide.wastageTip}</p>
+          </div>
+        </div>
+      `;
+
+      gridEl.innerHTML = MATERIAL_LIBRARY.map(guide => {
+        const isCurrent = guide.id === activeGuide.id;
+        return `
+          <div
+            onclick="selectMaterialGuide('${guide.id}')"
+            class="rounded-xl border p-4 transition cursor-pointer flex flex-col justify-between ${
+              isCurrent
+                ? 'border-indigo-500 bg-indigo-50/30 ring-1 ring-indigo-500/30'
+                : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-2xs'
+            }"
+          >
+            <div>
+              <div class="h-24 flex items-center justify-center mb-2">${guide.svg}</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">${guide.optionLabel}</div>
+              <h4 class="text-xs font-bold text-slate-900 mt-0.5 line-clamp-2">${guide.title}</h4>
+              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${guide.usageSummary}</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-indigo-600">
+              <span>Inspect Guide</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function useMaterialInSimulator(itemId) {
+      state.activeView = 'operations';
+      renderWorkspaceView();
+      const exists = state.items.some(i => i.id === itemId);
+      if (exists) {
+        selectItemInSimulator(itemId);
+      }
+      renderCategoryChart();
+      lucide.createIcons();
+    }
+
+    function renderKPIs() {
+      const totalSkus = state.items.length;
+      const totalValue = state.items.reduce((sum, item) => sum + getItemValue(item), 0);
+      const inStockCount = state.items.filter(i => getStockStatus(i) === 'IN STOCK').length;
+      const lowCount = state.items.filter(i => getStockStatus(i) === 'LOW STOCK').length;
+      const outCount = state.items.filter(i => getStockStatus(i) === 'OUT OF STOCK').length;
+
+      document.getElementById('kpi-total-skus').textContent = totalSkus;
+      document.getElementById('kpi-total-value').textContent = formatINR(totalValue);
+      document.getElementById('kpi-in-stock').textContent = inStockCount;
+      document.getElementById('kpi-alerts').textContent = lowCount + outCount;
+      document.getElementById('kpi-alerts-sub').textContent = `${lowCount} Low • ${outCount} Out of Stock`;
+
+      const solvedCount = Object.values(state.quizAnswers).filter(a => a.correct).length;
+      const totalQ = ADMIN_QUIZ_QUESTIONS.length;
+      document.getElementById('kpi-quiz-score').textContent = `${solvedCount} / ${totalQ}`;
+      document.getElementById('quiz-progress-bar').style.width = `${(solvedCount / totalQ) * 100}%`;
+      document.getElementById('quiz-status-pill').textContent = `${solvedCount} of ${totalQ} Solved`;
+      document.getElementById('tab-quiz-badge').textContent = `${solvedCount}/${totalQ}`;
+    }
+
+    function renderStockTable() {
+      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('category-filter').value;
+      const statusFilter = document.getElementById('status-filter').value;
+
+      const filtered = state.items.filter(item => {
+        const status = getStockStatus(item);
+        const matchesQuery =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.id.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        const matchesCat = catFilter === 'ALL' || item.category === catFilter;
+        const matchesStatus = statusFilter === 'ALL' || status === statusFilter;
+        return matchesQuery && matchesCat && matchesStatus;
+      });
+
+      document.getElementById('filtered-count-badge').textContent =
+        `Showing ${filtered.length} of ${state.items.length} items`;
+
+      const tbody = document.getElementById('stock-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 px-4 text-center text-slate-500">
+              No matching inventory items found. Try clearing your search or filter.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const status = getStockStatus(item);
+        const reorder = getSuggestedReorder(item);
+        const val = getItemValue(item);
+
+        let badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        if (status === 'LOW STOCK') badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+        if (status === 'OUT OF STOCK') badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+
+        return `
+          <tr onclick="selectItemInSimulator('${item.id}')" class="hover:bg-indigo-50/50 transition cursor-pointer">
+            <td class="py-3 px-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-semibold text-slate-900">${item.name}</div>
+                <button
+                  type="button"
+                  onclick="openMaterialGuideByItemId(event, '${item.id}')"
+                  title="Learn about ${item.name} with image & usage"
+                  class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer"
+                >
+                  <i data-lucide="book-open" class="w-3 h-3"></i>
+                  <span>Learn</span>
+                </button>
+              </div>
+              <div class="text-[11px] text-slate-500">${item.id} &bull; ${item.category} &bull; ${item.rack}</div>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <span class="font-bold text-slate-900">${item.currentQty}</span>
+              <span class="text-slate-400">/ ${item.minReserve} ${item.unit}</span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">
+                ${status}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap font-semibold ${reorder > 0 ? 'text-indigo-700' : 'text-slate-400'}">
+              ${reorder > 0 ? `+${reorder} ${item.unit}` : '—'}
+            </td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap font-semibold text-slate-800">
+              ${formatINR(val)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateSimulatorDropdown() {
+      const select = document.getElementById('sim-item-select');
+      const currentVal = select.value;
+      select.innerHTML = state.items.map(item =>
+        `<option value="${item.id}">${item.id} — ${item.name} (${item.currentQty} ${item.unit})</option>`
+      ).join('');
+      if (currentVal && state.items.some(i => i.id === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function selectItemInSimulator(itemId) {
+      const select = document.getElementById('sim-item-select');
+      select.value = itemId;
+      syncSelectedItemPreview();
+    }
+
+    function syncSelectedItemPreview() {
+      const itemId = document.getElementById('sim-item-select').value;
+      const item = state.items.find(i => i.id === itemId);
+      const meta = document.getElementById('sim-item-meta');
+      if (!item) return;
+      meta.textContent = `Current Stock: ${item.currentQty} ${item.unit} | Min Reserve: ${item.minReserve} ${item.unit} | Unit Cost: ${formatINR(item.unitCost)}`;
+    }
+
+    function setMovementType(type) {
+      state.movementType = type;
+      const btnIn = document.getElementById('btn-type-inward');
+      const btnOut = document.getElementById('btn-type-outward');
+
+      if (type === 'INWARD') {
+        btnIn.className = 'py-2 px-3 rounded-lg border font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-emerald-50 border-emerald-500 text-emerald-800';
+        btnOut.className = 'py-2 px-3 rounded-lg border font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-slate-300 text-slate-600 hover:bg-slate-50';
+      } else {
+        btnOut.className = 'py-2 px-3 rounded-lg border font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-amber-50 border-amber-500 text-amber-900';
+        btnIn.className = 'py-2 px-3 rounded-lg border font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-slate-300 text-slate-600 hover:bg-slate-50';
+      }
+    }
+
+    function showSimulatorFeedback(type, message) {
+      const box = document.getElementById('sim-feedback');
+      box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      } else {
+        box.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+      }
+      box.textContent = message;
+    }
+
+    function handleTransactionSubmit(event) {
+      event.preventDefault();
+      const itemId = document.getElementById('sim-item-select').value;
+      const usable = parseFloat(document.getElementById('sim-usable-qty').value);
+      const waste = parseFloat(document.getElementById('sim-waste-qty').value) || 0;
+      const ref = (document.getElementById('sim-ref-code').value || '').trim() || 'NO-REF';
+
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      if (isNaN(usable) || usable < 0 || waste < 0 || (usable === 0 && waste === 0)) {
+        showSimulatorFeedback('error', 'Enter a valid Usable Qty or Wastage Qty greater than 0.');
+        return;
+      }
+
+      if (state.movementType === 'INWARD') {
+        // Only usable stock is added to inventory; damaged/shortage goods are flagged
+        item.currentQty = +(item.currentQty + usable).toFixed(2);
+        const msg = waste > 0
+          ? `Recorded INWARD (${ref}): +${usable} ${item.unit} added to stock; ${waste} ${item.unit} flagged as damaged/shortage.`
+          : `Recorded INWARD (${ref}): +${usable} ${item.unit} added to ${item.name}.`;
+        showSimulatorFeedback('success', msg);
+
+        state.logs.unshift({
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          type: 'INWARD',
+          itemName: item.name,
+          usable,
+          waste,
+          unit: item.unit,
+          ref,
+          note: waste > 0 ? `${waste} ${item.unit} flagged for vendor/damage note` : 'Added to usable stock'
+        });
+      } else {
+        // OUTWARD deducts both usable job material and cutting/printing wastage
+        const totalDeduction = +(usable + waste).toFixed(2);
+        if (totalDeduction > item.currentQty) {
+          showSimulatorFeedback('error', `Not enough stock! Available: ${item.currentQty} ${item.unit}, Requested total: ${totalDeduction} ${item.unit}.`);
+          return;
+        }
+        item.currentQty = +(item.currentQty - totalDeduction).toFixed(2);
+        showSimulatorFeedback('success', `Recorded OUTWARD (${ref}): Deducted ${totalDeduction} ${item.unit} (${usable} used + ${waste} wastage).`);
+
+        state.logs.unshift({
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          type: 'OUTWARD',
+          itemName: item.name,
+          usable,
+          waste,
+          unit: item.unit,
+          ref,
+          note: waste > 0 ? `Includes ${waste} ${item.unit} wastage/off-cut` : 'Clean job issue'
+        });
+      }
+
+      document.getElementById('sim-usable-qty').value = '';
+      document.getElementById('sim-waste-qty').value = '0';
+      document.getElementById('sim-ref-code').value = '';
+
+      renderKPIs();
+      renderStockTable();
+      populateSimulatorDropdown();
+      syncSelectedItemPreview();
+      renderActivityLog();
+      renderCategoryChart();
+      renderMaterialLibrary();
+      lucide.createIcons();
+    }
+
+    function renderActivityLog() {
+      const list = document.getElementById('activity-log-list');
+      document.getElementById('log-count-badge').textContent = `${state.logs.length} entries`;
+
+      list.innerHTML = state.logs.map(entry => {
+        const isIn = entry.type === 'INWARD';
+        const pillClass = isIn
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200';
+
+        return `
+          <div class="p-3 rounded-lg border border-slate-200/80 bg-slate-50/60 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${pillClass}">${entry.type}</span>
+                <span class="font-mono text-[11px] font-semibold text-slate-600">${entry.ref}</span>
+              </div>
+              <span class="text-[11px] text-slate-400">${entry.time}</span>
+            </div>
+            <div class="font-semibold text-slate-900 mt-1.5">${entry.itemName}</div>
+            <div class="text-slate-600 mt-0.5">
+              Usable: <strong>${entry.usable} ${entry.unit}</strong> &bull; Wastage/Flagged: <strong>${entry.waste} ${entry.unit}</strong>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${entry.note}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. STEP-BY-STEP ADMIN & INVENTORY PRACTICE QUIZ
+    // =========================================================================
+    function renderQuizCards() {
+      const container = document.getElementById('quiz-cards-container');
+      container.innerHTML = ADMIN_QUIZ_QUESTIONS.map((q, idx) => {
+        const answerState = state.quizAnswers[q.id];
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/40">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-1">${q.step}</div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-900 mb-3">${idx + 1}. ${q.question}</p>
+
+            <div class="space-y-2">
+              ${q.options.map((opt, optIdx) => {
+                let btnStyle = 'bg-white border-slate-200 text-slate-700 hover:border-blue-400';
+                if (answerState) {
+                  if (optIdx === q.correctIndex) {
+                    btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                  } else if (optIdx === answerState.selected && !answerState.correct) {
+                    btnStyle = 'bg-rose-50 border-rose-400 text-rose-900';
+                  }
+                }
+
+                return `
+                  <button
+                    type="button"
+                    onclick="answerQuizQuestion('${q.id}', ${optIdx})"
+                    class="w-full text-left px-3.5 py-2.5 rounded-lg border text-xs transition cursor-pointer ${btnStyle}"
+                  >
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${answerState ? `
+              <div class="mt-3 p-2.5 rounded-lg text-xs border ${answerState.correct ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900' : 'bg-amber-50/80 border-amber-200 text-amber-900'}">
+                <strong>${answerState.correct ? 'Correct:' : 'Review Tip:'}</strong> ${q.explanation}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerQuizQuestion(qId, optionIndex) {
+      const question = ADMIN_QUIZ_QUESTIONS.find(q => q.id === qId);
+      if (!question) return;
+      state.quizAnswers[qId] = {
+        selected: optionIndex,
+        correct: optionIndex === question.correctIndex
+      };
+      renderKPIs();
+      renderQuizCards();
+    }
+
+    // =========================================================================
+    // 6. LIVE CATEGORY STOCK VALUE CHART
+    // =========================================================================
+    function renderCategoryChart() {
+      const ctx = document.getElementById('categoryChart').getContext('2d');
+      const totalsByCategory = {};
+
+      state.items.forEach(item => {
+        totalsByCategory[item.category] = (totalsByCategory[item.category] || 0) + getItemValue(item);
+      });
+
+      const labels = Object.keys(totalsByCategory);
+      const data = Object.values(totalsByCategory);
+
+      if (categoryChartInstance) {
+        categoryChartInstance.data.labels = labels;
+        categoryChartInstance.data.datasets[0].data = data;
+        categoryChartInstance.update();
+        return;
+      }
+
+      categoryChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Stock Value (₹)',
+            data,
+            backgroundColor: '#4f46e5',
+            borderRadius: 6,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (context) => formatINR(context.parsed.y)
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                font: { size: 10, family: 'Inter' },
+                maxRotation: 25,
+                minRotation: 0
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                font: { size: 10, family: 'Inter' },
+                callback: (val) => '₹' + (val >= 1000 ? Math.round(val / 1000) + 'k' : val)
+              },
+              grid: { color: '#f1f5f9' }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. RESET DEMO DATA
+    // =========================================================================
+    function resetDemoData() {
+      state.items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+      state.logs = JSON.parse(JSON.stringify(INITIAL_LOGS));
+      state.quizAnswers = {};
+      document.getElementById('search-input').value = '';
+      document.getElementById('category-filter').value = 'ALL';
+      document.getElementById('status-filter').value = 'ALL';
+      document.getElementById('sim-feedback').classList.add('hidden');
+      setMovementType('INWARD');
+      renderAll();
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
